@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/app_state.dart';
 import '../models/watermark_settings.dart';
+import 'config_sheets.dart';
 
 /// 设置页：水印元素开关 + 默认行为 + 导出说明
 class SettingsView extends StatelessWidget {
