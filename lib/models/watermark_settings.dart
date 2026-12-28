@@ -2,9 +2,10 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-/// 水印模板枚举（与确认过的 6 套模板一致）
+/// 水印模板枚举（10 套模板）
 enum WatermarkTemplate {
-  classic, minimal, seal, badge, bigTime, antiTheft;
+  classic, minimal, seal, badge, bigTime, antiTheft,
+  cornerBar, stampRound, frame, split;
 
   String get name => switch (this) {
         WatermarkTemplate.classic => '经典打卡',
@@ -13,6 +14,10 @@ enum WatermarkTemplate {
         WatermarkTemplate.badge => '工作工牌',
         WatermarkTemplate.bigTime => '大字时间',
         WatermarkTemplate.antiTheft => '防盗斜纹',
+        WatermarkTemplate.cornerBar => '底部横条',
+        WatermarkTemplate.stampRound => '圆形印章',
+        WatermarkTemplate.frame => '四角边框',
+        WatermarkTemplate.split => '分置布局',
       };
 
   String get desc => switch (this) {
@@ -22,6 +27,10 @@ enum WatermarkTemplate {
         WatermarkTemplate.badge => '白底卡片 · 多字段',
         WatermarkTemplate.bigTime => '醒目时间 · 适合记录',
         WatermarkTemplate.antiTheft => '半透明 · 防盗图声明',
+        WatermarkTemplate.cornerBar => '底部通栏 · 简洁大气',
+        WatermarkTemplate.stampRound => '圆形印章 · 怀旧留痕',
+        WatermarkTemplate.frame => '四角取景框 · 相机风',
+        WatermarkTemplate.split => '时间地点分角 · 极简',
       };
 }
 
@@ -87,6 +96,7 @@ class WatermarkSettings {
   bool showCoordinate;
   bool showWeather;
   bool showNote;
+  bool showLogo;
   String note;
   String weather;
 
@@ -115,6 +125,7 @@ class WatermarkSettings {
         showCoordinate = false,
         showWeather = false,
         showNote = false,
+        showLogo = true,
         note = '现场作业记录',
         weather = '晴 6°C',
         color = const Color(0xFFFFFFFF),
@@ -197,6 +208,7 @@ class WatermarkSettings {
         'showCoordinate': showCoordinate,
         'showWeather': showWeather,
         'showNote': showNote,
+        'showLogo': showLogo,
         'note': note,
         'weather': weather,
         'color': color.value,
@@ -226,6 +238,7 @@ class WatermarkSettings {
     s.showCoordinate = j['showCoordinate'] ?? false;
     s.showWeather = j['showWeather'] ?? false;
     s.showNote = j['showNote'] ?? false;
+    s.showLogo = j['showLogo'] ?? true;
     s.note = j['note'] ?? s.note;
     s.weather = j['weather'] ?? s.weather;
     s.color = Color(j['color'] ?? 0xFFFFFFFF);
