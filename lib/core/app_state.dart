@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,8 +18,13 @@ class AppState extends ChangeNotifier {
     final raw = prefs.getString(_key);
     if (raw != null) {
       try {
-        settings = WatermarkSettings.fromJson(
-            Map<String, dynamic>.from(_decode(raw)));
+        settings = WatermarkSettings.fromJson(_decode(raw));
+        // 旧版本默认模板为 classic，升级后自动切到新的「时间打卡卡片」
+        if (settings.template == WatermarkTemplate.classic) {
+          settings.template = WatermarkTemplate.punchCard;
+          settings.showCoordinate = true;
+          settings.showWeather = true;
+        }
       } catch (_) {
         settings = WatermarkSettings();
       }
@@ -32,51 +38,10 @@ class AppState extends ChangeNotifier {
     await prefs.setString(_key, _encode(settings.toJson()));
   }
 
-  /// 简单的 JSON 编码（避免引入额外依赖）
-  static String _encode(Map<String, dynamic> m) {
-    final parts = m.entries
-        .map((e) => '"${e.key}":${_encVal(e.value)}')
-        .join(',');
-    return '{$parts}';
-  }
+  static String _encode(Map<String, dynamic> m) => jsonEncode(m);
 
-  static String _encVal(Object? v) {
-    if (v is num) return '$v';
-    if (v is bool) return '$v';
-    if (v is String) return '"${v.replaceAll('"', '\\"')}"';
-    return 'null';
-  }
-
-  static Map<String, dynamic> _decode(String s) {
-    // 极简解析：仅处理本模型输出的扁平结构
-    final m = <String, dynamic>{};
-    final body = s.substring(1, s.length - 1);
-    for (final kv in body.split(',')) {
-      final i = kv.indexOf(':');
-      if (i <= 0) continue;
-      final key = kv.substring(0, i).trim().replaceAll('"', '');
-      var val = kv.substring(i + 1).trim();
-      if (val.startsWith('"')) {
-        val = val.substring(1, val.length - 1);
-      } else if (val == 'true') {
-        m[key] = true;
-        continue;
-      } else if (val == 'false') {
-        m[key] = false;
-        continue;
-      } else if (val == 'null') {
-        continue;
-      } else if (val.contains('.')) {
-        m[key] = double.parse(val);
-        continue;
-      } else {
-        m[key] = int.parse(val);
-        continue;
-      }
-      m[key] = val;
-    }
-    return m;
-  }
+  static Map<String, dynamic> _decode(String s) =>
+      Map<String, dynamic>.from(jsonDecode(s) as Map);
 
   /// 修改后调用，触发刷新并持久化
   void update(VoidCallback mutate) {
