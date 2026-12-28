@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/app_state.dart';
 import '../core/watermark_spec.dart';
+import '../models/watermark_settings.dart';
 
 /// 模板页：6 套水印预览与一键套用
 class TemplatesView extends StatelessWidget {
