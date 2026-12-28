@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:image_gallery_saver/image_gallery_saver.dart';
+import 'package:gal/gal.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -13,9 +13,12 @@ class PhotoService {
         await Permission.storage.request().isDenied) {
       // 尝试最后一次申请
     }
-    final result = await ImageGallerySaver.saveImage(bytes,
-        quality: 100, name: 'stampcam_${DateTime.now().millisecondsSinceEpoch}');
-    return result != null && result['isSuccess'] == true;
+    try {
+      await Gal.putImageBytes(bytes, name: 'stampcam_${DateTime.now().millisecondsSinceEpoch}');
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// 从相册选择图片，返回原图字节
