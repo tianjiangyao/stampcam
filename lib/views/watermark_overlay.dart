@@ -89,6 +89,13 @@ class _WatermarkOverlayState extends State<WatermarkOverlay> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
+                          if (line.logo)
+                            Padding(
+                              padding: EdgeInsets.only(right: 3 * scale),
+                              child: Icon(Icons.camera_alt,
+                                  size: line.size * 0.95 * scale,
+                                  color: line.color),
+                            ),
                           if (line.pinIcon)
                             Padding(
                               padding: EdgeInsets.only(right: 3 * scale),
