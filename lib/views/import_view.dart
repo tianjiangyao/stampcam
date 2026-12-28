@@ -264,6 +264,8 @@ class _EditorViewState extends State<EditorView> {
                   ),
                 ),
                 const SizedBox(height: 10),
+                _buildSliders(state),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
@@ -298,6 +300,56 @@ class _EditorViewState extends State<EditorView> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSliders(AppState state) {
+    final s = state.settings;
+    return Column(
+      children: [
+        Row(
+          children: [
+            const Icon(Icons.format_size, size: 14, color: Colors.white54),
+            const SizedBox(width: 8),
+            const Text('大小', style: TextStyle(fontSize: 12, color: Colors.white)),
+            Expanded(
+              child: Slider(
+                value: s.fontSize.clamp(10, 32),
+                min: 10,
+                max: 32,
+                onChanged: (v) => state.update(() => s.fontSize = v),
+              ),
+            ),
+            SizedBox(
+              width: 34,
+              child: Text(s.fontSize.round().toString(),
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontSize: 12, color: Colors.white70)),
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            const Icon(Icons.opacity, size: 14, color: Colors.white54),
+            const SizedBox(width: 8),
+            const Text('透明度', style: TextStyle(fontSize: 12, color: Colors.white)),
+            Expanded(
+              child: Slider(
+                value: s.opacity.clamp(0.2, 1.0),
+                min: 0.2,
+                max: 1.0,
+                onChanged: (v) => state.update(() => s.opacity = v),
+              ),
+            ),
+            SizedBox(
+              width: 34,
+              child: Text('${(s.opacity * 100).round()}%',
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontSize: 12, color: Colors.white70)),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
