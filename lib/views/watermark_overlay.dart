@@ -83,37 +83,52 @@ class _WatermarkOverlayState extends State<WatermarkOverlay> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   for (final line in spec.lines)
-                    Padding(
-                      padding: EdgeInsets.only(bottom: line.gap * scale),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          if (line.logo)
-                            Padding(
-                              padding: EdgeInsets.only(right: 3 * scale),
-                              child: Icon(Icons.camera_alt,
-                                  size: line.size * 0.95 * scale,
-                                  color: line.color),
-                            ),
-                          if (line.pinIcon)
-                            Padding(
-                              padding: EdgeInsets.only(right: 3 * scale),
-                              child: Icon(Icons.location_on,
-                                  size: line.size * 0.85 * scale,
-                                  color: line.color),
-                            ),
-                          Text(
-                            line.text,
-                            style: TextStyle(
-                              fontSize: line.size * scale,
-                              fontWeight:
-                                  line.bold ? FontWeight.bold : FontWeight.normal,
-                              color: line.color,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.only(bottom: line.gap * scale),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              if (line.logo)
+                                Padding(
+                                  padding: EdgeInsets.only(right: 3 * scale),
+                                  child: _LogoMark(
+                                      size: line.size * 0.9 * scale,
+                                      color: line.color),
+                                ),
+                              if (line.pinIcon)
+                                Padding(
+                                  padding: EdgeInsets.only(right: 3 * scale),
+                                  child: Icon(Icons.location_on,
+                                      size: line.size * 0.85 * scale,
+                                      color: line.color),
+                                ),
+                              Text(
+                                line.text,
+                                style: TextStyle(
+                                  fontSize: line.size * scale,
+                                  fontWeight: line.weight,
+                                  letterSpacing: spec.letterSpacing * scale,
+                                  color: line.color,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (line.divider)
+                          Padding(
+                            padding: EdgeInsets.only(bottom: 9 * scale),
+                            child: Container(
+                              height: 0.8 * scale,
+                              width: double.infinity,
+                              color: line.color.withOpacity(0.32),
                             ),
                           ),
-                        ],
-                      ),
+                      ],
                     ),
                 ],
               ),
@@ -123,6 +138,45 @@ class _WatermarkOverlayState extends State<WatermarkOverlay> {
       ),
     );
   }
+}
+
+/// 品牌 Logo 图标：空心圆（取景器）+ 中心圆点（快门），与导出 Canvas 绘制一致
+class _LogoMark extends StatelessWidget {
+  final double size;
+  final Color color;
+  const _LogoMark({required this.size, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _LogoPainter(color)),
+    );
+  }
+}
+
+class _LogoPainter extends CustomPainter {
+  final Color color;
+  _LogoPainter(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = size.width * 0.5;
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = size.width * 0.16,
+    );
+    canvas.drawCircle(c, size.width * 0.18, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _LogoPainter old) => old.color != color;
 }
 
 /// 解码图片字节为 ui.Image
