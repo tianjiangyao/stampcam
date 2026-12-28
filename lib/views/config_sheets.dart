@@ -184,7 +184,7 @@ class _ConfigSheetState extends State<_ConfigSheet> {
         ),
         ListTile(
           leading: const Icon(Icons.timer),
-          title: const Text('秒：${s.secondsOnly()}'),
+          title: Text('秒：${s.secondsOnly()}'),
           trailing: SizedBox(
             width: 140,
             child: Slider(
