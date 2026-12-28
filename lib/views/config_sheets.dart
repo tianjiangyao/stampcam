@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../core/app_state.dart';
 import '../core/reverse_geocoder.dart';
+import '../core/weather_fetcher.dart';
 import '../models/watermark_settings.dart';
 
 /// 腾讯位置服务 key（逆地理编码用）。留空则不请求地名，仅显示经纬度。
@@ -36,6 +37,8 @@ class _ConfigSheetState extends State<_ConfigSheet> {
   final _noteCtrl = TextEditingController();
   final _weatherCtrl = TextEditingController();
   bool _locating = false;
+  ReverseGeoResult? _geoResult;
+  List<PoiCandidate> _poiCandidates = const [];
 
   @override
   void initState() {
@@ -303,8 +306,39 @@ class _ConfigSheetState extends State<_ConfigSheet> {
           label: Text(_locating ? '定位中…' : '获取当前位置'),
         ),
         const SizedBox(height: 10),
-        Text('系统定位会调用手机 GPS 并反查地址；若不想暴露真实位置，请切回「自定义定位」。',
+        Text('系统定位会调用手机 GPS 并反查附近具体地点（园区 / 楼宇 / 公司）；若不想暴露真实位置，请切回「自定义定位」。',
             style: TextStyle(fontSize: 11, color: Colors.grey[600])),
+        if (_poiCandidates.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          const Text('附近具体地点 · 点选可校正',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          for (final p in _poiCandidates.take(6))
+            ListTile(
+              dense: true,
+              leading: const Icon(Icons.place_outlined,
+                  color: Color(0xFFFFD60A), size: 18),
+              title: Text(p.title,
+                  style: const TextStyle(fontSize: 13),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis),
+              subtitle: Text('${p.distanceText}${p.category.isNotEmpty ? ' · ${p.category}' : ''}',
+                  style: const TextStyle(fontSize: 10),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis),
+              trailing: s.place == _geoResult?.addressForPoi(p)
+                  ? const Icon(Icons.check,
+                      color: Color(0xFFFFD60A), size: 18)
+                  : null,
+              onTap: () {
+                final r = _geoResult;
+                state.update(() {
+                  s.place = r != null ? r.addressForPoi(p) : p.title;
+                });
+                _placeCtrl.text = s.place;
+              },
+            ),
+        ],
       ],
     ];
   }
@@ -330,31 +364,38 @@ class _ConfigSheetState extends State<_ConfigSheet> {
       final pos = await Geolocator.getCurrentPosition();
       final lat = pos.latitude;
       final lng = pos.longitude;
-      final latStr = lat.toStringAsFixed(4);
-      final lngStr = lng.toStringAsFixed(4);
+      final latStr = lat.toStringAsFixed(6);
+      final lngStr = lng.toStringAsFixed(6);
 
-      // 逆地理编码：经纬度 -> 中文地名
-      String? placeName;
-      String? shortName;
-      if (tencentMapKey.isNotEmpty) {
-        final geo = ReverseGeocoder(apiKey: tencentMapKey);
-        final r = await geo.reverse(lat, lng);
-        if (r != null) {
-          placeName = r.address;
-          shortName = r.displayName;
-        }
-      }
+      // 并行：逆地理编码（含附近 POI） + 天气
+      final geo = ReverseGeocoder(apiKey: tencentMapKey);
+      final results = await Future.wait<dynamic>([
+        if (tencentMapKey.isNotEmpty) geo.reverse(lat, lng),
+        WeatherFetcher.fetch(lat, lng),
+      ]);
+      final r = results[0] as ReverseGeoResult?;
+      final weather = results[1] as String?;
+
+      _geoResult = r;
+      _poiCandidates = r?.pois ?? const [];
 
       state.update(() {
         s.latitude = latStr;
         s.longitude = lngStr;
-        s.place = placeName ?? '纬度 $latStr, 经度 $lngStr';
-        s.shortPlace = shortName ?? '当前位置';
+        s.place = r?.address ?? '纬度 $latStr, 经度 $lngStr';
+        s.shortPlace = r?.displayName ?? '当前位置';
+        if (weather != null) {
+          s.weather = weather;
+          s.showWeather = true;
+        }
+        s.showCoordinate = true;
       });
       _latCtrl.text = s.latitude;
       _lngCtrl.text = s.longitude;
       _placeCtrl.text = s.place;
-      _snack(placeName != null ? '已获取当前位置' : '已定位（未获取到地名，可手动填写）');
+      _snack(r != null
+          ? '已获取具体位置${r.poiName.isNotEmpty ? '：${r.poiName}' : ''}'
+          : '已定位（未获取到地名，可手动填写）');
     } catch (e) {
       _snack('定位失败：$e');
     } finally {
