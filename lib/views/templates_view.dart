@@ -58,10 +58,10 @@ class _TemplateCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: const Color(0xFF17181C),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-              color: selected ? Colors.blue : Colors.black12,
+              color: selected ? const Color(0xFFFFD60A) : Colors.white12,
               width: selected ? 2 : 1),
         ),
         child: Column(
@@ -92,11 +92,13 @@ class _TemplateCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(template.name,
-                      style: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w600)),
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: selected ? const Color(0xFFFFD60A) : Colors.white)),
                   const SizedBox(height: 2),
                   Text(template.desc,
-                      style: TextStyle(fontSize: 10, color: Colors.grey[600])),
+                      style: TextStyle(fontSize: 10, color: Colors.grey[500])),
                 ],
               ),
             ),
@@ -133,25 +135,40 @@ class _MiniPreview extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final l in spec.lines)
-                Padding(
-                  padding: EdgeInsets.only(bottom: l.gap * k),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (l.logo)
-                        Icon(Icons.camera_alt,
-                            size: l.size * 0.95 * k, color: l.color),
-                      if (l.pinIcon)
-                        Icon(Icons.location_on,
-                            size: l.size * 0.85 * k, color: l.color),
-                      Text(l.text,
-                          style: TextStyle(
-                              fontSize: l.size * k,
-                              fontWeight:
-                                  l.bold ? FontWeight.bold : FontWeight.normal,
-                              color: l.color)),
-                    ],
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(bottom: l.gap * k),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (l.logo)
+                            Icon(Icons.camera_alt,
+                                size: l.size * 0.95 * k, color: l.color),
+                          if (l.pinIcon)
+                            Icon(Icons.location_on,
+                                size: l.size * 0.85 * k, color: l.color),
+                          Text(l.text,
+                              style: TextStyle(
+                                  fontSize: l.size * k,
+                                  fontWeight: l.weight,
+                                  letterSpacing: spec.letterSpacing * k,
+                                  color: l.color)),
+                        ],
+                      ),
+                    ),
+                    if (l.divider)
+                      Padding(
+                        padding: EdgeInsets.only(bottom: 9 * k),
+                        child: Container(
+                          height: 0.8 * k,
+                          width: double.infinity,
+                          color: l.color.withOpacity(0.32),
+                        ),
+                      ),
+                  ],
                 ),
             ],
           ),
