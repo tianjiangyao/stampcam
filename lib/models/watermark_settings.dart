@@ -2,10 +2,10 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-/// 水印模板枚举（10 套模板）
+/// 水印模板枚举（11 套模板，末尾追加以保证旧设置索引兼容）
 enum WatermarkTemplate {
   classic, minimal, seal, badge, bigTime, antiTheft,
-  cornerBar, stampRound, frame, split;
+  cornerBar, stampRound, frame, split, punchCard;
 
   String get name => switch (this) {
         WatermarkTemplate.classic => '经典打卡',
@@ -18,6 +18,7 @@ enum WatermarkTemplate {
         WatermarkTemplate.stampRound => '圆形印章',
         WatermarkTemplate.frame => '四角边框',
         WatermarkTemplate.split => '分置布局',
+        WatermarkTemplate.punchCard => '时间打卡卡片',
       };
 
   String get desc => switch (this) {
@@ -31,6 +32,7 @@ enum WatermarkTemplate {
         WatermarkTemplate.stampRound => '圆形印章 · 怀旧留痕',
         WatermarkTemplate.frame => '四角取景框 · 相机风',
         WatermarkTemplate.split => '时间地点分角 · 极简',
+        WatermarkTemplate.punchCard => '青绿标题 · 地点/天气/坐标',
       };
 }
 
@@ -110,7 +112,7 @@ class WatermarkSettings {
   List<SavedPlace> savedPlaces;
 
   WatermarkSettings()
-      : template = WatermarkTemplate.classic,
+      : template = WatermarkTemplate.punchCard,
         customTimeEnabled = true,
         customDate = DateTime.now(),
         dateFormat = DateFormatMode.ymdHms,
@@ -122,8 +124,8 @@ class WatermarkSettings {
         locationDisplayMode = LocationDisplayMode.full,
         showDate = true,
         showLocation = true,
-        showCoordinate = false,
-        showWeather = false,
+        showCoordinate = true,
+        showWeather = true,
         showNote = false,
         showLogo = true,
         note = '现场作业记录',
