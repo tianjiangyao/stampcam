@@ -83,7 +83,7 @@ WMSpec makeWMSpec(WatermarkSettings s) {
       }
       return WMSpec(
           lines: lines,
-          background: Colors.black.withValues(alpha: 0.62),
+          background: Colors.black.withOpacity(0.62),
           cornerRadius: 10,
           padding: 12,
           shadow: true,
@@ -116,7 +116,7 @@ WMSpec makeWMSpec(WatermarkSettings s) {
       }
       return WMSpec(
           lines: lines,
-          background: Colors.white.withValues(alpha: 0.88),
+          background: Colors.white.withOpacity(0.88),
           border: stamp,
           borderWidth: 2,
           cornerRadius: 6,
@@ -158,7 +158,7 @@ WMSpec makeWMSpec(WatermarkSettings s) {
       }
       return WMSpec(
           lines: lines,
-          background: Colors.white.withValues(alpha: 0.94),
+          background: Colors.white.withOpacity(0.94),
           cornerRadius: 10,
           padding: 12,
           minWidth: 196,
