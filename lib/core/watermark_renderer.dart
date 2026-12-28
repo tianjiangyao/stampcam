@@ -91,7 +91,12 @@ class WatermarkRenderer {
     for (final l in spec.lines) {
       final fs = l.size * scale;
       double x = box.left + pad;
-      if (l.pinIcon) {
+      if (l.logo) {
+        // 画品牌 logo：圆形快门图标 + 文字
+        _drawLogo(canvas, Offset(x, y + fs * 0.62), fs * 0.9,
+            l.color.withOpacity(spec.alpha));
+        x += fs * 1.3;
+      } else if (l.pinIcon) {
         _drawPin(canvas, Offset(x, y + fs * 0.75), 11 * scale,
             l.color.withOpacity(spec.alpha));
         x += 16 * scale;
@@ -109,6 +114,18 @@ class WatermarkRenderer {
       y += fs * 1.35 + l.gap * scale;
     }
     canvas.restore();
+  }
+
+  /// 画「印刻」品牌 logo：一个空心圆（取景器）+ 中心圆点（快门），象征相机
+  static void _drawLogo(
+      Canvas canvas, Offset center, double size, Color color) {
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size * 0.16;
+    canvas.drawCircle(center, size * 0.5, stroke);
+    final dot = Paint()..color = color;
+    canvas.drawCircle(center, size * 0.18, dot);
   }
 
   static void _drawPin(Canvas canvas, Offset p, double size, Color color) {
