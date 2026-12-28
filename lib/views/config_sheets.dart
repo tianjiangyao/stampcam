@@ -3,7 +3,11 @@ import 'package:provider/provider.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../core/app_state.dart';
+import '../core/reverse_geocoder.dart';
 import '../models/watermark_settings.dart';
+
+/// 腾讯位置服务 key（逆地理编码用）。留空则不请求地名，仅显示经纬度。
+const String tencentMapKey = 'Q2ABZ-47RKI-KDSGL-UGN4T-L44JZ-OGBRL';
 
 /// 弹出底部配置面板（时间 / 定位 / 模板 / 样式 / 格式）
 void showConfigSheet(BuildContext context, String type) {
@@ -324,16 +328,33 @@ class _ConfigSheetState extends State<_ConfigSheet> {
         return;
       }
       final pos = await Geolocator.getCurrentPosition();
+      final lat = pos.latitude;
+      final lng = pos.longitude;
+      final latStr = lat.toStringAsFixed(4);
+      final lngStr = lng.toStringAsFixed(4);
+
+      // 逆地理编码：经纬度 -> 中文地名
+      String? placeName;
+      String? shortName;
+      if (tencentMapKey.isNotEmpty) {
+        final geo = ReverseGeocoder(apiKey: tencentMapKey);
+        final r = await geo.reverse(lat, lng);
+        if (r != null) {
+          placeName = r.address;
+          shortName = r.displayName;
+        }
+      }
+
       state.update(() {
-        s.latitude = pos.latitude.toStringAsFixed(4);
-        s.longitude = pos.longitude.toStringAsFixed(4);
-        s.place = '纬度 ${pos.latitude.toStringAsFixed(4)}, 经度 ${pos.longitude.toStringAsFixed(4)}';
-        s.shortPlace = '当前位置';
+        s.latitude = latStr;
+        s.longitude = lngStr;
+        s.place = placeName ?? '纬度 $latStr, 经度 $lngStr';
+        s.shortPlace = shortName ?? '当前位置';
       });
       _latCtrl.text = s.latitude;
       _lngCtrl.text = s.longitude;
       _placeCtrl.text = s.place;
-      _snack('已获取当前系统定位');
+      _snack(placeName != null ? '已获取当前位置' : '已定位（未获取到地名，可手动填写）');
     } catch (e) {
       _snack('定位失败：$e');
     } finally {
