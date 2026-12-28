@@ -4,24 +4,56 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+/// 附近兴趣点（POI），用于把地址精确到园区 / 楼宇 / 公司
+class PoiCandidate {
+  final String title;
+  final String address;
+  final double distance; // 米
+  final String category;
+
+  const PoiCandidate({
+    required this.title,
+    required this.address,
+    required this.distance,
+    required this.category,
+  });
+
+  String get distanceText =>
+      distance < 1000 ? '${distance.round()}m' : '${(distance / 1000).toStringAsFixed(1)}km';
+}
+
 /// 腾讯位置服务「逆地址解析」结果
 class ReverseGeoResult {
-  final String address; // 完整地址，如 "北京市朝阳区建国路88号"
-  final String city; // 省市区简称，如 "北京市朝阳区"
+  final String address; // 用于水印显示的具体地址，如 "丽水市莲都区财富公园B区"
+  final String roadAddress; // 道路级地址，如 "浙江省丽水市莲都区缙青路"
+  final String city; // 省市区简称，如 "浙江省丽水市莲都区"
+  final String region; // 市+区，如 "丽水市莲都区"
   final String province;
   final String cityName;
   final String district;
+  final String poiName; // 最近 POI 名称
+  final List<PoiCandidate> pois; // 附近 POI 候选（按距离排序）
 
   ReverseGeoResult({
     required this.address,
+    required this.roadAddress,
     required this.city,
+    required this.region,
     required this.province,
     required this.cityName,
     required this.district,
+    required this.poiName,
+    required this.pois,
   });
 
-  /// 用于水印显示的地名（优先省市区）
-  String get displayName => city.isNotEmpty ? city : address;
+  /// 用于水印显示的地名（优先市辖区 + POI）
+  String get displayName => address.isNotEmpty ? address : city;
+
+  /// 组合「市辖区 + 所选 POI」，避免省名过长挤出一行
+  String addressForPoi(PoiCandidate p) {
+    if (region.isEmpty || p.title.contains(region)) return p.title;
+    return '$region${p.title}';
+  }
 }
 
 /// 逆地理编码：经纬度 -> 中文地名。
@@ -39,7 +71,8 @@ class ReverseGeocoder {
     final uri = Uri.parse(_endpoint).replace(queryParameters: {
       'location': '${gcj.lat.toStringAsFixed(6)},${gcj.lng.toStringAsFixed(6)}',
       'key': apiKey,
-      'get_poi': '0',
+      // 必须为 1，否则只返回道路级地址，拿不到园区/楼宇/公司等具体 POI
+      'get_poi': '1',
     });
     try {
       final resp = await http
@@ -55,7 +88,7 @@ class ReverseGeocoder {
         return null;
       }
       final result = data['result'] as Map;
-      final addr = result['address']?.toString() ?? '';
+      final roadAddr = result['address']?.toString() ?? '';
       final comp = result['address_component'] as Map? ?? const {};
       final province = comp['province']?.toString() ?? '';
       final city = comp['city']?.toString() ?? '';
@@ -65,12 +98,69 @@ class ReverseGeocoder {
           .where((e) => e.isNotEmpty)
           .toSet()
           .join(' ');
+      final region = [cityName, district]
+          .where((e) => e.isNotEmpty)
+          .toSet()
+          .join('');
+
+      // 解析附近 POI 并按距离排序、去重
+      final rawPois = result['pois'] as List? ?? const [];
+      final pois = <PoiCandidate>[];
+      final seen = <String>{};
+      for (final p in rawPois) {
+        if (p is! Map) continue;
+        final title = p['title']?.toString().trim() ?? '';
+        if (title.isEmpty || !seen.add(title)) continue;
+        pois.add(PoiCandidate(
+          title: title,
+          address: p['address']?.toString() ?? '',
+          distance: p['distance'] is num ? (p['distance'] as num).toDouble() : 9999,
+          category: p['category']?.toString() ?? '',
+        ));
+      }
+      pois.sort((a, b) => a.distance.compareTo(b.distance));
+      final near = pois.take(8).toList();
+
+      // 选最具体的 POI：150m 内取最近；否则优先园区/公司/楼宇类
+      PoiCandidate? best;
+      if (near.isNotEmpty) {
+        if (near.first.distance <= 150) {
+          best = near.first;
+        } else {
+          const keywords = [
+            '公司', '园区', '大厦', '写字楼', '广场', '公园', '工业', '厂区',
+            '学校', '医院', '酒店', '小区', '花园', '中心', '基地', '市场',
+          ];
+          for (final p in near) {
+            if (keywords.any((k) => p.title.contains(k) || p.category.contains(k))) {
+              best = p;
+              break;
+            }
+          }
+          best ??= near.first;
+        }
+      }
+
+      final recommend = result['formatted_addresses'] is Map
+          ? (result['formatted_addresses'] as Map)['recommend']?.toString() ?? ''
+          : '';
+      final poiName = best?.title ?? '';
+      final detailed = poiName.isNotEmpty
+          ? (region.isNotEmpty && !poiName.contains(region)
+              ? '$region$poiName'
+              : poiName)
+          : (recommend.isNotEmpty ? recommend : roadAddr);
+
       return ReverseGeoResult(
-        address: addr,
+        address: detailed,
+        roadAddress: roadAddr,
         city: short,
+        region: region,
         province: province,
         cityName: cityName,
         district: district,
+        poiName: poiName,
+        pois: near,
       );
     } catch (e) {
       debugPrint('逆地理编码失败: $e');
