@@ -1,0 +1,11 @@
+# 云构建 / 本地构建通用忽略规则
+.gradle/
+build/
+.idea/
+*.iml
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+local.properties
+pubspec.lock
