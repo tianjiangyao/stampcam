@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 网络（逆地理编码请求腾讯位置服务用） -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- 相机 -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <!-- 相册读写（保存水印图片 / 导入图片） -->
