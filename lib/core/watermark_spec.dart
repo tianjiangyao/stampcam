@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../models/watermark_settings.dart';
 
+/// 打卡卡片青绿主题色
+const Color kPunchTeal = Color(0xFF36C9B7);
+const double kPunchHeaderHeight = 34;
+
 /// 水印行（预览视图与图片导出共用，保证所见即所得）
 class WMLine {
   final String text;
@@ -13,6 +17,8 @@ class WMLine {
   final bool pinIcon;
   final bool logo; // 品牌 logo 行（图标 + 印刻）
   final bool divider; // 该行下方画一条细分隔线
+  final String label; // 行首标签（如「时 间:」）
+  final Color? labelColor;
   const WMLine({
     required this.text,
     required this.size,
@@ -23,6 +29,8 @@ class WMLine {
     this.pinIcon = false,
     this.logo = false,
     this.divider = false,
+    this.label = '',
+    this.labelColor,
   });
 
   FontWeight get weight =>
@@ -41,6 +49,8 @@ class WMSpec {
   final double alpha;
   final double minWidth;
   final double letterSpacing; // 字间距（细体风高级感）
+  final String? headerTime; // 非空时绘制青绿打卡标题条 + 右侧白色时间块
+  final double bodyPadding; // 标题条模式下正文左右内边距
   const WMSpec({
     required this.lines,
     this.background,
@@ -53,6 +63,8 @@ class WMSpec {
     this.alpha = 1,
     this.minWidth = 0,
     this.letterSpacing = 0,
+    this.headerTime,
+    this.bodyPadding = 0,
   });
 }
 
@@ -381,5 +393,79 @@ WMSpec makeWMSpec(WatermarkSettings s) {
           shadow: true,
           letterSpacing: 1.5,
           alpha: s.opacity);
+
+    case WatermarkTemplate.punchCard:
+      // 对标市面打卡相机：青绿标题条 + 深色半透明卡片 + 时间/地点/天气/经纬度
+      final weekday = ['一', '二', '三', '四', '五', '六', '日']
+          [s.effectiveDate().weekday - 1];
+      final lines = <WMLine>[];
+      if (s.showDate) {
+        lines.add(WMLine(
+          label: '时 间:',
+          text: '${s.dateOnly().replaceAll('-', '/')} 星期$weekday',
+          size: s.fontSize - 1,
+          color: white,
+          gap: 5,
+        ));
+      }
+      if (s.showLocation) {
+        lines.add(WMLine(
+          label: '地 点:',
+          text: _clip(s.locationText(), 26),
+          size: s.fontSize - 1,
+          color: white,
+          gap: 5,
+        ));
+      }
+      if (s.showWeather) {
+        lines.add(WMLine(
+          label: '天 气:',
+          text: s.weather,
+          size: s.fontSize - 1,
+          color: white,
+          gap: 5,
+        ));
+      }
+      if (s.showCoordinate) {
+        lines.add(WMLine(
+          label: '经纬度:',
+          text: '${s.longitude}°E ${s.latitude}°N',
+          size: s.fontSize - 2,
+          color: white,
+          gap: 5,
+        ));
+      }
+      if (s.showNote) {
+        lines.add(WMLine(
+          label: '备 注:',
+          text: s.note,
+          size: s.fontSize - 2,
+          color: white,
+          gap: 5,
+        ));
+      }
+      if (s.showLogo) {
+        lines.add(WMLine(
+          text: '印刻',
+          size: s.fontSize - 1,
+          light: true,
+          color: kPunchTeal,
+          logo: true,
+        ));
+      }
+      return WMSpec(
+        lines: lines,
+        headerTime: s.timeOnly(),
+        background: const Color(0xFF231D1E),
+        cornerRadius: 6,
+        padding: 0,
+        bodyPadding: 10,
+        minWidth: 225,
+        letterSpacing: 0,
+        alpha: s.opacity,
+      );
   }
 }
+
+String _clip(String text, int max) =>
+    text.length <= max ? text : '${text.substring(0, max)}…';
