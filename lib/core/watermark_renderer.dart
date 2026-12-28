@@ -53,13 +53,14 @@ class WatermarkRenderer {
         text: TextSpan(
             text: l.text,
             style: TextStyle(
-                fontSize: fs, fontWeight: l.bold ? FontWeight.bold : null)),
+                fontSize: fs,
+                fontWeight: l.weight,
+                letterSpacing: spec.letterSpacing * scale)),
         textDirection: TextDirection.ltr,
       )..layout();
-      textWidth = textWidth > tp.width + (l.pinIcon ? 16 * scale : 0)
-          ? textWidth
-          : tp.width + (l.pinIcon ? 16 * scale : 0);
-      lineHeight += fs * 1.35 + l.gap * scale;
+      final wExtra = (l.pinIcon ? 16 * scale : 0) + (l.logo ? fs * 1.3 : 0);
+      textWidth = textWidth > tp.width + wExtra ? textWidth : tp.width + wExtra;
+      lineHeight += fs * 1.35 + l.gap * scale + (l.divider ? 9 * scale : 0);
     }
     final boxW = (textWidth > spec.minWidth * scale
             ? textWidth
@@ -106,12 +107,25 @@ class WatermarkRenderer {
             text: l.text,
             style: TextStyle(
                 fontSize: fs,
-                fontWeight: l.bold ? FontWeight.bold : null,
+                fontWeight: l.weight,
+                letterSpacing: spec.letterSpacing * scale,
                 color: l.color.withOpacity(spec.alpha))),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, Offset(x, y));
-      y += fs * 1.35 + l.gap * scale;
+      y += fs * 1.35;
+      if (l.divider) {
+        final linePaint = Paint()
+          ..color = l.color.withOpacity(spec.alpha * 0.32)
+          ..strokeWidth = 0.8 * scale;
+        canvas.drawLine(
+          Offset(box.left + pad, y + 2 * scale),
+          Offset(box.right - pad, y + 2 * scale),
+          linePaint,
+        );
+        y += 9 * scale;
+      }
+      y += l.gap * scale;
     }
     canvas.restore();
   }
