@@ -41,6 +41,7 @@ class _WatermarkOverlayState extends State<WatermarkOverlay> {
     final x = widget.boxWidth * widget.wmX;
     final y = widget.boxHeight * widget.wmY;
 
+    final hasHeader = spec.headerTime != null;
     return Positioned(
       left: x,
       top: y,
@@ -68,7 +69,9 @@ class _WatermarkOverlayState extends State<WatermarkOverlay> {
             angle: spec.rotation * 3.1415926 / 180,
             child: Container(
               constraints: BoxConstraints(minWidth: spec.minWidth * scale),
-              padding: EdgeInsets.all(spec.padding * scale),
+              padding: hasHeader
+                  ? EdgeInsets.zero
+                  : EdgeInsets.all(spec.padding * scale),
               decoration: BoxDecoration(
                 color: spec.background,
                 border: spec.border != null
@@ -82,59 +85,134 @@ class _WatermarkOverlayState extends State<WatermarkOverlay> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (final line in spec.lines)
-                    Column(
+                  if (spec.headerTime != null)
+                    _PunchHeader(time: spec.headerTime!, scale: scale),
+                  Padding(
+                    padding: hasHeader
+                        ? EdgeInsets.symmetric(
+                            horizontal: spec.bodyPadding * scale)
+                        : EdgeInsets.zero,
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Padding(
-                          padding: EdgeInsets.only(bottom: line.gap * scale),
-                          child: Row(
+                        for (final line in spec.lines)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              if (line.logo)
-                                Padding(
-                                  padding: EdgeInsets.only(right: 3 * scale),
-                                  child: _LogoMark(
-                                      size: line.size * 0.9 * scale,
-                                      color: line.color),
-                                ),
-                              if (line.pinIcon)
-                                Padding(
-                                  padding: EdgeInsets.only(right: 3 * scale),
-                                  child: Icon(Icons.location_on,
-                                      size: line.size * 0.85 * scale,
-                                      color: line.color),
-                                ),
-                              Text(
-                                line.text,
-                                style: TextStyle(
-                                  fontSize: line.size * scale,
-                                  fontWeight: line.weight,
-                                  letterSpacing: spec.letterSpacing * scale,
-                                  color: line.color,
+                              Padding(
+                                padding:
+                                    EdgeInsets.only(bottom: line.gap * scale),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.center,
+                                  children: [
+                                    if (line.label.isNotEmpty) ...[
+                                      Text(
+                                        line.label,
+                                        style: TextStyle(
+                                          fontSize: line.size * scale,
+                                          fontWeight: FontWeight.w500,
+                                          color: line.labelColor ?? kPunchTeal,
+                                        ),
+                                      ),
+                                      SizedBox(width: 4 * scale),
+                                    ],
+                                    if (line.logo)
+                                      Padding(
+                                        padding:
+                                            EdgeInsets.only(right: 3 * scale),
+                                        child: _LogoMark(
+                                            size: line.size * 0.9 * scale,
+                                            color: line.color),
+                                      ),
+                                    if (line.pinIcon)
+                                      Padding(
+                                        padding:
+                                            EdgeInsets.only(right: 3 * scale),
+                                        child: Icon(Icons.location_on,
+                                            size: line.size * 0.85 * scale,
+                                            color: line.color),
+                                      ),
+                                    Text(
+                                      line.text,
+                                      style: TextStyle(
+                                        fontSize: line.size * scale,
+                                        fontWeight: line.weight,
+                                        letterSpacing: spec.letterSpacing * scale,
+                                        color: line.color,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
+                              if (line.divider)
+                                Padding(
+                                  padding: EdgeInsets.only(bottom: 9 * scale),
+                                  child: Container(
+                                    height: 0.8 * scale,
+                                    width: double.infinity,
+                                    color: line.color.withOpacity(0.32),
+                                  ),
+                                ),
                             ],
-                          ),
-                        ),
-                        if (line.divider)
-                          Padding(
-                            padding: EdgeInsets.only(bottom: 9 * scale),
-                            child: Container(
-                              height: 0.8 * scale,
-                              width: double.infinity,
-                              color: line.color.withOpacity(0.32),
-                            ),
                           ),
                       ],
                     ),
+                  ),
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 打卡卡片顶部青绿标题条（与导出 Canvas 绘制一致）
+class _PunchHeader extends StatelessWidget {
+  final String time;
+  final double scale;
+  const _PunchHeader({required this.time, required this.scale});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: kPunchHeaderHeight * scale,
+      padding: EdgeInsets.symmetric(horizontal: 10 * scale),
+      color: kPunchTeal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.schedule, size: 17 * scale, color: Colors.white),
+              SizedBox(width: 4 * scale),
+              Text('时间打卡',
+                  style: TextStyle(
+                      fontSize: 10.5 * scale,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white)),
+            ],
+          ),
+          Container(
+            padding:
+                EdgeInsets.symmetric(horizontal: 8 * scale, vertical: 2 * scale),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(4 * scale),
+            ),
+            child: Text(time,
+                style: TextStyle(
+                    fontSize: 15 * scale,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF1F1B1B))),
+          ),
+        ],
       ),
     );
   }
