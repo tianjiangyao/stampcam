@@ -138,6 +138,9 @@ class _MiniPreview extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (l.logo)
+                        Icon(Icons.camera_alt,
+                            size: l.size * 0.95 * k, color: l.color),
                       if (l.pinIcon)
                         Icon(Icons.location_on,
                             size: l.size * 0.85 * k, color: l.color),
