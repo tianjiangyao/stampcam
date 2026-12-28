@@ -76,7 +76,7 @@ class WatermarkRenderer {
     final rrect = RRect.fromRectAndRadius(box, Radius.circular(spec.cornerRadius * scale));
     if (spec.background != null) {
       final p = Paint()
-        ..color = spec.background!.withValues(alpha: spec.alpha);
+        ..color = spec.background!.withOpacity(spec.alpha);
       canvas.drawRRect(rrect, p);
     }
     if (spec.border != null && spec.borderWidth > 0) {
@@ -93,7 +93,7 @@ class WatermarkRenderer {
       double x = box.left + pad;
       if (l.pinIcon) {
         _drawPin(canvas, Offset(x, y + fs * 0.75), 11 * scale,
-            l.color.withValues(alpha: spec.alpha));
+            l.color.withOpacity(spec.alpha));
         x += 16 * scale;
       }
       final tp = TextPainter(
@@ -102,7 +102,7 @@ class WatermarkRenderer {
             style: TextStyle(
                 fontSize: fs,
                 fontWeight: l.bold ? FontWeight.bold : null,
-                color: l.color.withValues(alpha: spec.alpha))),
+                color: l.color.withOpacity(spec.alpha))),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, Offset(x, y));
