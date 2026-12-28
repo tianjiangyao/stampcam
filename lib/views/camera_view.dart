@@ -365,11 +365,11 @@ class _ChipBtn extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.46),
+          color: Colors.black.withOpacity(0.46),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
               color: highlight
-                  ? Colors.yellow.withValues(alpha: 0.7)
+                  ? Colors.yellow.withOpacity(0.7)
                   : Colors.white24,
               width: 1),
         ),
@@ -407,7 +407,7 @@ class _GridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.28)
+      ..color = Colors.white.withOpacity(0.28)
       ..strokeWidth = 1;
     for (var i = 1; i <= 2; i++) {
       final x = size.width / 3 * i;
