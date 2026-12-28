@@ -5,7 +5,7 @@ import '../core/app_state.dart';
 import '../core/watermark_spec.dart';
 import '../models/watermark_settings.dart';
 
-/// 模板页：6 套水印预览与一键套用
+/// 模板页：11 套水印预览与一键套用
 class TemplatesView extends StatelessWidget {
   const TemplatesView({super.key});
 
@@ -51,7 +51,22 @@ class _TemplateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final mock = WatermarkSettings()
       ..template = template
-      ..customDate = settings.customDate;
+      ..customDate = settings.customDate
+      ..customTimeEnabled = settings.customTimeEnabled
+      ..dateFormat = settings.dateFormat
+      ..place = settings.place
+      ..shortPlace = settings.shortPlace
+      ..latitude = settings.latitude
+      ..longitude = settings.longitude
+      ..weather = settings.weather
+      ..note = settings.note
+      ..locationDisplayMode = settings.locationDisplayMode
+      ..showDate = settings.showDate
+      ..showLocation = settings.showLocation
+      ..showCoordinate = settings.showCoordinate
+      ..showWeather = settings.showWeather
+      ..showNote = settings.showNote
+      ..showLogo = settings.showLogo;
     final spec = makeWMSpec(mock);
     return InkWell(
       onTap: onTap,
@@ -116,13 +131,16 @@ class _MiniPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasHeader = spec.headerTime != null;
     return Opacity(
       opacity: spec.alpha,
       child: Transform.rotate(
         angle: spec.rotation * 3.1415926 / 180,
         child: Container(
           constraints: BoxConstraints(minWidth: spec.minWidth * k),
-          padding: EdgeInsets.all(spec.padding * k),
+          padding: hasHeader
+              ? EdgeInsets.zero
+              : EdgeInsets.all(spec.padding * k),
           decoration: BoxDecoration(
             color: spec.background,
             border: spec.border != null
@@ -134,45 +152,110 @@ class _MiniPreview extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final l in spec.lines)
-                Column(
+              if (spec.headerTime != null)
+                _MiniPunchHeader(time: spec.headerTime!, k: k),
+              Padding(
+                padding: hasHeader
+                    ? EdgeInsets.symmetric(horizontal: spec.bodyPadding * k)
+                    : EdgeInsets.zero,
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Padding(
-                      padding: EdgeInsets.only(bottom: l.gap * k),
-                      child: Row(
+                    for (final l in spec.lines)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (l.logo)
-                            Icon(Icons.camera_alt,
-                                size: l.size * 0.95 * k, color: l.color),
-                          if (l.pinIcon)
-                            Icon(Icons.location_on,
-                                size: l.size * 0.85 * k, color: l.color),
-                          Text(l.text,
-                              style: TextStyle(
-                                  fontSize: l.size * k,
-                                  fontWeight: l.weight,
-                                  letterSpacing: spec.letterSpacing * k,
-                                  color: l.color)),
+                          Padding(
+                            padding: EdgeInsets.only(bottom: l.gap * k),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (l.label.isNotEmpty) ...[
+                                  Text(l.label,
+                                      style: TextStyle(
+                                          fontSize: l.size * k,
+                                          fontWeight: FontWeight.w500,
+                                          color: l.labelColor ?? kPunchTeal)),
+                                  SizedBox(width: 4 * k),
+                                ],
+                                if (l.logo)
+                                  Icon(Icons.camera_alt,
+                                      size: l.size * 0.95 * k, color: l.color),
+                                if (l.pinIcon)
+                                  Icon(Icons.location_on,
+                                      size: l.size * 0.85 * k, color: l.color),
+                                Text(l.text,
+                                    style: TextStyle(
+                                        fontSize: l.size * k,
+                                        fontWeight: l.weight,
+                                        letterSpacing: spec.letterSpacing * k,
+                                        color: l.color)),
+                              ],
+                            ),
+                          ),
+                          if (l.divider)
+                            Padding(
+                              padding: EdgeInsets.only(bottom: 9 * k),
+                              child: Container(
+                                height: 0.8 * k,
+                                width: double.infinity,
+                                color: l.color.withOpacity(0.32),
+                              ),
+                            ),
                         ],
-                      ),
-                    ),
-                    if (l.divider)
-                      Padding(
-                        padding: EdgeInsets.only(bottom: 9 * k),
-                        child: Container(
-                          height: 0.8 * k,
-                          width: double.infinity,
-                          color: l.color.withOpacity(0.32),
-                        ),
                       ),
                   ],
                 ),
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MiniPunchHeader extends StatelessWidget {
+  final String time;
+  final double k;
+  const _MiniPunchHeader({required this.time, required this.k});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: kPunchHeaderHeight * k,
+      padding: EdgeInsets.symmetric(horizontal: 10 * k),
+      color: kPunchTeal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.schedule, size: 16 * k, color: Colors.white),
+              SizedBox(width: 3 * k),
+              Text('时间打卡',
+                  style: TextStyle(
+                      fontSize: 10 * k,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white)),
+            ],
+          ),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 6 * k, vertical: 1 * k),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(4 * k),
+            ),
+            child: Text(time,
+                style: TextStyle(
+                    fontSize: 14 * k,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF1F1B1B))),
+          ),
+        ],
       ),
     );
   }
