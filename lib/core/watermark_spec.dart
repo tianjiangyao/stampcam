@@ -7,19 +7,26 @@ class WMLine {
   final String text;
   final double size;
   final bool bold;
+  final bool light; // 细体（极简风用）
   final Color color;
   final double gap;
   final bool pinIcon;
   final bool logo; // 品牌 logo 行（图标 + 印刻）
+  final bool divider; // 该行下方画一条细分隔线
   const WMLine({
     required this.text,
     required this.size,
     this.bold = false,
+    this.light = false,
     required this.color,
     this.gap = 0,
     this.pinIcon = false,
     this.logo = false,
+    this.divider = false,
   });
+
+  FontWeight get weight =>
+      bold ? FontWeight.w600 : (light ? FontWeight.w300 : FontWeight.w400);
 }
 
 class WMSpec {
@@ -33,6 +40,7 @@ class WMSpec {
   final bool shadow;
   final double alpha;
   final double minWidth;
+  final double letterSpacing; // 字间距（细体风高级感）
   const WMSpec({
     required this.lines,
     this.background,
@@ -44,6 +52,7 @@ class WMSpec {
     this.shadow = false,
     this.alpha = 1,
     this.minWidth = 0,
+    this.letterSpacing = 0,
   });
 }
 
@@ -52,81 +61,105 @@ WMSpec makeWMSpec(WatermarkSettings s) {
   final t = s.formattedTime();
   final loc = s.locationText();
   const white = Colors.white;
-  const ink = Color(0xFF1D1D1F);
-  const stamp = Color(0xFFFF4D3D);
-  const accent = Color(0xFF007AFF);
+  const ink = Color(0xFF17171A);
+  const inkSoft = Color(0xFF6E6E76); // 次级灰字
+  const stamp = Color(0xFFE04B3F); // 更沉稳的红（印章）
+  const gold = Color(0xFFF5C518); // 曜石强调色（米金）
   final c = s.color;
 
   switch (s.template) {
     case WatermarkTemplate.classic:
+      // 高级打卡：大号细体时间 + 细分隔线 + 小字地点
       final lines = <WMLine>[];
       if (s.showDate) {
         lines.add(WMLine(
-            text: t, size: s.fontSize + 1, bold: true, color: white, gap: 3));
+            text: t,
+            size: s.fontSize + 4,
+            light: true,
+            color: white,
+            gap: 6,
+            divider: s.showLocation || s.showLogo));
       }
       if (s.showLocation) {
         lines.add(WMLine(
             text: loc,
-            size: s.fontSize - 1,
-            color: white,
+            size: s.fontSize - 2,
+            color: white.withOpacity(0.78),
             gap: 2,
             pinIcon: true));
       }
-      if (s.showCoordinate) {
-        lines.add(WMLine(
-            text: '${s.latitude}°N, ${s.longitude}°E',
-            size: s.fontSize - 2,
-            color: white,
-            gap: 2));
-      }
       if (s.showNote) {
-        lines.add(
-            WMLine(text: s.note, size: s.fontSize - 2, color: white, gap: 0));
+        lines.add(WMLine(
+            text: s.note,
+            size: s.fontSize - 3,
+            color: white.withOpacity(0.6),
+            gap: 0));
       }
       if (s.showLogo) {
         lines.add(WMLine(
-            text: '印刻', size: s.fontSize - 1, bold: true, color: white, gap: 2, logo: true));
+            text: '印刻',
+            size: s.fontSize - 2,
+            light: true,
+            color: gold,
+            gap: 2,
+            logo: true));
       }
       return WMSpec(
           lines: lines,
-          background: Colors.black.withOpacity(0.62),
-          cornerRadius: 10,
-          padding: 12,
+          background: Colors.black.withOpacity(0.55),
+          cornerRadius: 12,
+          padding: 14,
           shadow: true,
+          letterSpacing: 1.2,
           alpha: s.opacity);
 
     case WatermarkTemplate.minimal:
       final lines = <WMLine>[];
       if (s.showDate) {
-        lines.add(
-            WMLine(text: t, size: s.fontSize + 3, bold: true, color: c, gap: 3));
+        lines.add(WMLine(
+            text: t, size: s.fontSize + 5, light: true, color: c, gap: 4));
       }
       if (s.showLocation) {
-        lines.add(WMLine(text: loc, size: s.fontSize - 1, color: c, gap: 2));
+        lines.add(WMLine(
+            text: loc, size: s.fontSize - 1, light: true, color: c.withOpacity(0.75), gap: 2));
       }
-      if (s.showWeather) {
-        lines.add(WMLine(text: s.weather, size: s.fontSize - 2, color: c));
+      if (s.showLogo) {
+        lines.add(WMLine(
+            text: '印刻',
+            size: s.fontSize - 2,
+            light: true,
+            color: gold,
+            gap: 2,
+            logo: true));
       }
       return WMSpec(
-          lines: lines, padding: 4, shadow: true, alpha: s.opacity);
+          lines: lines,
+          padding: 4,
+          shadow: true,
+          letterSpacing: 1.5,
+          alpha: s.opacity);
 
     case WatermarkTemplate.seal:
       final lines = <WMLine>[];
       if (s.showDate) {
-        lines.add(
-            WMLine(text: t, size: s.fontSize, bold: true, color: stamp, gap: 3));
+        lines.add(WMLine(
+            text: t, size: s.fontSize, bold: true, color: stamp, gap: 3));
       }
       if (s.showLocation) {
-        lines.add(
-            WMLine(text: loc, size: s.fontSize - 1, bold: true, color: stamp));
+        lines.add(WMLine(
+            text: loc, size: s.fontSize - 2, light: true, color: stamp));
+      }
+      if (s.showLogo) {
+        lines.add(WMLine(
+            text: '印刻', size: s.fontSize - 2, color: stamp, logo: true));
       }
       return WMSpec(
           lines: lines,
-          background: Colors.white.withOpacity(0.88),
+          background: Colors.white.withOpacity(0.9),
           border: stamp,
-          borderWidth: 2,
+          borderWidth: 1.5,
           cornerRadius: 6,
-          padding: 11,
+          padding: 12,
           rotation: -4,
           alpha: s.opacity);
 
@@ -135,112 +168,128 @@ WMSpec makeWMSpec(WatermarkSettings s) {
       if (s.showLogo) {
         lines.add(WMLine(
             text: '印刻',
-            size: s.fontSize,
-            bold: true,
-            color: accent,
-            gap: 7,
+            size: s.fontSize + 2,
+            light: true,
+            color: ink,
+            gap: 6,
+            divider: true,
             logo: true));
       }
       if (s.showDate) {
-        lines.add(
-            WMLine(text: '时间  $t', size: s.fontSize - 2, color: ink, gap: 4));
+        lines.add(WMLine(
+            text: t, size: s.fontSize - 1, color: ink, gap: 4));
       }
       if (s.showLocation) {
-        lines.add(
-            WMLine(text: '地点  $loc', size: s.fontSize - 2, color: ink, gap: 4));
+        lines.add(WMLine(
+            text: loc, size: s.fontSize - 2, color: inkSoft, gap: 4, pinIcon: true));
       }
       if (s.showCoordinate) {
         lines.add(WMLine(
-            text: '坐标  ${s.latitude}, ${s.longitude}',
+            text: '${s.latitude}, ${s.longitude}',
             size: s.fontSize - 3,
-            color: ink,
+            color: inkSoft,
             gap: 4));
       }
       if (s.showNote) {
         lines.add(WMLine(
-            text: '备注  ${s.note}', size: s.fontSize - 3, color: ink, gap: 4));
-      }
-      if (s.showWeather) {
-        lines.add(
-            WMLine(text: '天气  ${s.weather}', size: s.fontSize - 3, color: ink));
+            text: s.note, size: s.fontSize - 3, color: inkSoft));
       }
       return WMSpec(
           lines: lines,
-          background: Colors.white.withOpacity(0.94),
-          cornerRadius: 10,
-          padding: 12,
-          minWidth: 196,
+          background: Colors.white.withOpacity(0.95),
+          cornerRadius: 12,
+          padding: 14,
+          minWidth: 200,
+          letterSpacing: 0.5,
           alpha: s.opacity);
 
     case WatermarkTemplate.bigTime:
-      final d = s.effectiveDate();
       final lines = <WMLine>[
         WMLine(
             text: s.timeOnly(),
-            size: s.fontSize + 16,
-            bold: true,
+            size: s.fontSize + 20,
+            light: true,
             color: c,
-            gap: 2),
+            gap: 4),
         WMLine(
             text: '${s.dateOnly()} ${s.secondsOnly()}',
             size: s.fontSize - 2,
-            color: c,
+            light: true,
+            color: c.withOpacity(0.7),
             gap: s.showLocation ? 6 : 0),
       ];
       if (s.showLocation) {
         lines.add(WMLine(
             text: loc,
             size: s.fontSize - 3,
-            color: c,
+            color: c.withOpacity(0.7),
             pinIcon: true));
       }
-      return WMSpec(lines: lines, padding: 4, shadow: true, alpha: s.opacity);
+      if (s.showLogo) {
+        lines.add(WMLine(
+            text: '印刻',
+            size: s.fontSize - 2,
+            light: true,
+            color: gold,
+            gap: 2,
+            logo: true));
+      }
+      return WMSpec(
+          lines: lines,
+          padding: 4,
+          shadow: true,
+          letterSpacing: 2,
+          alpha: s.opacity);
 
     case WatermarkTemplate.antiTheft:
       final text =
-          '仅限 ${s.note.isEmpty ? '内部' : s.note} 使用 · ${s.formattedTime()} · ${s.shortPlace}';
+          '仅限 ${s.note.isEmpty ? '内部' : s.note} 使用 · ${s.formattedTime()} · ${s.shortPlace}${s.showLogo ? ' · 印刻' : ''}';
       return WMSpec(
           lines: [
-            WMLine(
-                text: text, size: s.fontSize + 1, bold: true, color: c)
+            WMLine(text: text, size: s.fontSize + 1, light: true, color: c)
           ],
           padding: 4,
           shadow: true,
           rotation: -18,
-          alpha: s.opacity < 0.6 ? s.opacity : 0.6);
+          alpha: s.opacity < 0.55 ? s.opacity : 0.55);
 
     case WatermarkTemplate.cornerBar:
-      // 底部通栏：半透明黑底横条，时间在左、地点在右
       final lines = <WMLine>[
         WMLine(
             text: s.formattedTime(),
-            size: s.fontSize,
-            bold: true,
+            size: s.fontSize + 1,
+            light: true,
             color: white,
-            gap: 0),
+            gap: 0,
+            divider: s.showLocation || s.showLogo),
       ];
       if (s.showLocation) {
         lines.add(WMLine(
             text: loc,
-            size: s.fontSize - 2,
-            color: white,
+            size: s.fontSize - 3,
+            color: white.withOpacity(0.72),
             gap: 0,
             pinIcon: true));
       }
       if (s.showLogo) {
         lines.add(WMLine(
-            text: '印刻', size: s.fontSize - 2, bold: true, color: accent, gap: 0, logo: true));
+            text: '印刻',
+            size: s.fontSize - 2,
+            light: true,
+            color: gold,
+            gap: 0,
+            logo: true));
       }
       return WMSpec(
           lines: lines,
-          background: Colors.black.withOpacity(0.55),
-          cornerRadius: 6,
-          padding: 10,
+          background: Colors.black.withOpacity(0.5),
+          cornerRadius: 8,
+          padding: 12,
           shadow: false,
+          letterSpacing: 1.2,
           alpha: s.opacity);
 
     case WatermarkTemplate.stampRound:
-      // 圆形印章：外圈红框，中间时间+地点，轻微旋转
       final lines = <WMLine>[];
       if (s.showDate) {
         lines.add(WMLine(
@@ -252,7 +301,7 @@ WMSpec makeWMSpec(WatermarkSettings s) {
       }
       if (s.showLocation) {
         lines.add(WMLine(
-            text: loc, size: s.fontSize - 2, bold: true, color: stamp, gap: 2));
+            text: loc, size: s.fontSize - 2, light: true, color: stamp, gap: 2));
       }
       if (s.showLogo) {
         lines.add(WMLine(
@@ -260,56 +309,77 @@ WMSpec makeWMSpec(WatermarkSettings s) {
       }
       return WMSpec(
           lines: lines,
-          background: Colors.white.withOpacity(0.85),
+          background: Colors.white.withOpacity(0.88),
           border: stamp,
-          borderWidth: 2.5,
+          borderWidth: 1.5,
           cornerRadius: 999,
-          padding: 16,
+          padding: 18,
           rotation: -6,
           shadow: false,
           alpha: s.opacity);
 
     case WatermarkTemplate.frame:
-      // 四角取景框：细边框 + 左上时间 + 右下地点（用经典黑底样式呈现取景框感）
       final lines = <WMLine>[];
       if (s.showDate) {
         lines.add(WMLine(
-            text: s.formattedTime(), size: s.fontSize, bold: true, color: c, gap: 3));
+            text: s.formattedTime(),
+            size: s.fontSize + 1,
+            light: true,
+            color: c,
+            gap: 3));
       }
       if (s.showLocation) {
         lines.add(WMLine(
-            text: loc, size: s.fontSize - 1, color: c, gap: 2, pinIcon: true));
+            text: loc, size: s.fontSize - 2, light: true, color: c.withOpacity(0.75), gap: 2, pinIcon: true));
       }
       if (s.showLogo) {
         lines.add(WMLine(
-            text: '印刻', size: s.fontSize - 2, bold: true, color: c, gap: 0, logo: true));
+            text: '印刻',
+            size: s.fontSize - 2,
+            light: true,
+            color: gold,
+            gap: 0,
+            logo: true));
       }
       return WMSpec(
           lines: lines,
           background: null,
           border: c,
-          borderWidth: 1.5,
+          borderWidth: 1,
           cornerRadius: 4,
           padding: 8,
           shadow: true,
+          letterSpacing: 1,
           alpha: s.opacity);
 
     case WatermarkTemplate.split:
-      // 分置布局：仅时间+地点，无底色，左上角显示
       final lines = <WMLine>[];
       if (s.showDate) {
         lines.add(WMLine(
-            text: s.formattedTime(), size: s.fontSize + 2, bold: true, color: c, gap: 2));
+            text: s.formattedTime(),
+            size: s.fontSize + 3,
+            light: true,
+            color: c,
+            gap: 2));
       }
       if (s.showLocation) {
         lines.add(WMLine(
-            text: loc, size: s.fontSize - 1, color: c, gap: 2, pinIcon: true));
+            text: loc, size: s.fontSize - 1, light: true, color: c.withOpacity(0.75), gap: 2, pinIcon: true));
       }
       if (s.showLogo) {
         lines.add(WMLine(
-            text: '印刻', size: s.fontSize - 2, bold: true, color: accent, gap: 0, logo: true));
+            text: '印刻',
+            size: s.fontSize - 2,
+            light: true,
+            color: gold,
+            gap: 0,
+            logo: true));
       }
       return WMSpec(
-          lines: lines, padding: 2, shadow: true, alpha: s.opacity);
+          lines: lines,
+          padding: 2,
+          shadow: true,
+          letterSpacing: 1.5,
+          alpha: s.opacity);
   }
 }
