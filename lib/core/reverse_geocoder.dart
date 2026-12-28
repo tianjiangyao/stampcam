@@ -111,10 +111,24 @@ class ReverseGeocoder {
         if (p is! Map) continue;
         final title = p['title']?.toString().trim() ?? '';
         if (title.isEmpty || !seen.add(title)) continue;
+        double dist = 9999;
+        if (p['_distance'] is num) {
+          dist = (p['_distance'] as num).toDouble();
+        } else if (p['distance'] is num) {
+          dist = (p['distance'] as num).toDouble();
+        } else if (p['location'] is Map) {
+          final loc = p['location'] as Map;
+          if (loc['lat'] is num && loc['lng'] is num) {
+            final dLat = ((loc['lat'] as num).toDouble() - gcj.lat) * 111000;
+            final dLng = ((loc['lng'] as num).toDouble() - gcj.lng) *
+                111000 * math.cos(gcj.lat * math.pi / 180);
+            dist = math.sqrt(dLat * dLat + dLng * dLng);
+          }
+        }
         pois.add(PoiCandidate(
           title: title,
           address: p['address']?.toString() ?? '',
-          distance: p['distance'] is num ? (p['distance'] as num).toDouble() : 9999,
+          distance: dist,
           category: p['category']?.toString() ?? '',
         ));
       }
