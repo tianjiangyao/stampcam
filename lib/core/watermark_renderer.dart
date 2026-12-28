@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:screenshot/screenshot.dart';
 
 import '../models/watermark_settings.dart';
 import 'watermark_spec.dart';
@@ -124,6 +123,3 @@ class WatermarkRenderer {
     canvas.drawPath(path, fill);
   }
 }
-
-/// SwiftUI 版所用 ScreenshotController 的 Flutter 等价物
-final screenshotController = ScreenshotController();
