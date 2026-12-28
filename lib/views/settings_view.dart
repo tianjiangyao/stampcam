@@ -24,7 +24,7 @@ class SettingsView extends StatelessWidget {
               children: [
                 _ToggleRow(
                   icon: Icons.schedule,
-                  color: Colors.blue,
+                  color: const Color(0xFFF5C518),
                   title: '日期与时间',
                   subtitle: '显示自定义时间',
                   value: s.showDate,
@@ -32,7 +32,7 @@ class SettingsView extends StatelessWidget {
                 ),
                 _ToggleRow(
                   icon: Icons.location_on,
-                  color: Colors.red,
+                  color: const Color(0xFFF5C518),
                   title: '地点名称',
                   subtitle: '显示自定义定位地址',
                   value: s.showLocation,
@@ -40,7 +40,7 @@ class SettingsView extends StatelessWidget {
                 ),
                 _ToggleRow(
                   icon: Icons.public,
-                  color: Colors.green,
+                  color: const Color(0xFFF5C518),
                   title: '经纬度坐标',
                   subtitle: '额外显示 GPS 坐标数值',
                   value: s.showCoordinate,
@@ -48,7 +48,7 @@ class SettingsView extends StatelessWidget {
                 ),
                 _ToggleRow(
                   icon: Icons.wb_sunny,
-                  color: Colors.orange,
+                  color: const Color(0xFFF5C518),
                   title: '天气信息',
                   subtitle: s.weather,
                   value: s.showWeather,
@@ -56,7 +56,7 @@ class SettingsView extends StatelessWidget {
                 ),
                 _ToggleRow(
                   icon: Icons.text_fields,
-                  color: Colors.purple,
+                  color: const Color(0xFFF5C518),
                   title: '自定义备注',
                   subtitle: s.note,
                   value: s.showNote,
@@ -64,7 +64,7 @@ class SettingsView extends StatelessWidget {
                 ),
                 _ToggleRow(
                   icon: Icons.camera_alt,
-                  color: Colors.teal,
+                  color: const Color(0xFFF5C518),
                   title: '品牌 Logo',
                   subtitle: '水印中显示「印刻」图标与名称',
                   value: s.showLogo,
@@ -79,28 +79,28 @@ class SettingsView extends StatelessWidget {
               children: [
                 _NavRow(
                   icon: Icons.schedule,
-                  color: Colors.blue,
+                  color: const Color(0xFFF5C518),
                   title: '默认时间模式',
                   value: s.customTimeEnabled ? '自定义时间' : '使用当前时间',
                   onTap: () => showConfigSheet(context, 'time'),
                 ),
                 _NavRow(
                   icon: Icons.location_on,
-                  color: Colors.red,
+                  color: const Color(0xFFF5C518),
                   title: '默认定位模式',
                   value: s.customLocationEnabled ? '自定义地点' : '系统定位',
                   onTap: () => showConfigSheet(context, 'loc'),
                 ),
                 _NavRow(
                   icon: Icons.calendar_today,
-                  color: Colors.green,
+                  color: const Color(0xFFF5C518),
                   title: '时间显示格式',
                   value: s.dateFormat.label,
                   onTap: () => showConfigSheet(context, 'fmt'),
                 ),
                 _NavRow(
                   icon: Icons.tune,
-                  color: Colors.indigo,
+                  color: const Color(0xFFF5C518),
                   title: '水印样式',
                   value: '字号 ${s.fontSize.toInt()} / 颜色',
                   onTap: () => showConfigSheet(context, 'style'),
@@ -113,16 +113,16 @@ class SettingsView extends StatelessWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: Icon(Icons.photo, color: Colors.teal),
+                  leading: Icon(Icons.photo, color: const Color(0xFFF5C518)),
                   title: Text('输出画质', style: TextStyle(fontSize: 13)),
                   subtitle: Text('原图分辨率 · 无压缩', style: TextStyle(fontSize: 11)),
                   trailing: Text('原图', style: TextStyle(fontSize: 12)),
                 ),
                 ListTile(
-                  leading: Icon(Icons.download, color: Colors.orange),
+                  leading: Icon(Icons.download, color: const Color(0xFFF5C518)),
                   title: Text('保存到相册', style: TextStyle(fontSize: 13)),
                   subtitle: Text('生成后写入系统相册', style: TextStyle(fontSize: 11)),
-                  trailing: Icon(Icons.check_circle, color: Colors.green, size: 20),
+                  trailing: Icon(Icons.check_circle, color: const Color(0xFFF5C518), size: 20),
                 ),
               ],
             ),
@@ -131,7 +131,7 @@ class SettingsView extends StatelessWidget {
           Text(
             '印刻 StampCam · v1.0 · 所有设置与照片均保存在本机，不上传服务器。',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+            style: TextStyle(fontSize: 11, color: Colors.grey[500]),
           ),
         ],
       ),
@@ -178,7 +178,7 @@ class _ToggleRow extends StatelessWidget {
       title: Text(title, style: const TextStyle(fontSize: 13)),
       subtitle: Text(subtitle,
           style: const TextStyle(fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
-      activeColor: Colors.green,
+      activeColor: const Color(0xFFFFD60A),
       dense: true,
     );
   }
