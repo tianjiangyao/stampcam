@@ -24,8 +24,30 @@ class StampCamApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
-          colorSchemeSeed: const Color(0xFF007AFF),
-          scaffoldBackgroundColor: const Color(0xFFF2F3F7),
+          brightness: Brightness.dark,
+          colorSchemeSeed: const Color(0xFFF5C518),
+          scaffoldBackgroundColor: const Color(0xFF0A0A0C),
+          cardColor: const Color(0xFF17181C),
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Color(0xFF0A0A0C),
+            foregroundColor: Color(0xFFF2F2F5),
+            elevation: 0,
+          ),
+          navigationBarTheme: NavigationBarThemeData(
+            backgroundColor: const Color(0xFF0B0C0F),
+            indicatorColor: const Color(0xFFFFD60A).withOpacity(0.16),
+            labelTextStyle: WidgetStateProperty.resolveWith((states) =>
+                TextStyle(
+                    fontSize: 11,
+                    color: states.contains(WidgetState.selected)
+                        ? const Color(0xFFFFD60A)
+                        : const Color(0xFF8E8E96))),
+            iconTheme: WidgetStateProperty.resolveWith((states) =>
+                IconThemeData(
+                    color: states.contains(WidgetState.selected)
+                        ? const Color(0xFFFFD60A)
+                        : const Color(0xFF8E8E96))),
+          ),
           fontFamily: 'Roboto',
         ),
         home: const RootView(),
