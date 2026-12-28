@@ -373,12 +373,12 @@ class _ConfigSheetState extends State<_ConfigSheet> {
     return [
       for (final t in WatermarkTemplate.values)
         ListTile(
-          leading: const Icon(Icons.edit, color: Colors.blue),
+          leading: const Icon(Icons.edit, color: const Color(0xFFFFD60A)),
           title: Text(t.name,
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           subtitle: Text(t.desc, style: const TextStyle(fontSize: 11)),
           trailing: s.template == t
-              ? const Icon(Icons.check_circle, color: Colors.blue)
+              ? const Icon(Icons.check_circle, color: const Color(0xFFFFD60A))
               : null,
           onTap: () {
             state.update(() => s.template = t);
@@ -485,7 +485,7 @@ class _ConfigSheetState extends State<_ConfigSheet> {
           title: Text(f.label, style: const TextStyle(fontSize: 14)),
           subtitle: Text(f.raw, style: const TextStyle(fontSize: 11)),
           trailing: s.dateFormat == f
-              ? const Icon(Icons.check, color: Colors.blue)
+              ? const Icon(Icons.check, color: const Color(0xFFFFD60A))
               : null,
           onTap: () {
             state.update(() => s.dateFormat = f);
